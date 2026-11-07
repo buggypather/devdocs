@@ -268,8 +268,10 @@
 ._offline-add-docs { @extend %note-yellow; }
 
 //
-// Opened doc's contents menu (views/layout/doc_menu.js), pinned to the top
-// left of the page, its panel over the page.
+// Opened doc's bar (views/layout/doc_menu.js): contents, bookmarks, previous,
+// next and help, pinned to the top left of the page, its panels over the
+// page. On phones the contents and bookmarks buttons sit at the end of the
+// search bar instead.
 //
 
 ._doc-menu {
@@ -282,34 +284,72 @@
   pointer-events: auto;
 
   &[hidden] { display: none; }
-
-  // On phones the window scrolls, not the page, so it stays under the header.
-  @include m.mobile {
-    position: fixed;
-    top: calc(var(--headerHeight) + .375rem);
-    left: .5rem;
-    max-width: calc(100% - 1rem);
-  }
 }
 
-// Room for the button above the page's first line.
+// Room for the bar above the page's first line.
 ._has-doc-menu > ._content { padding-top: 2.75rem; }
 
-._doc-menu-btn {
+._doc-menu-bar {
   display: flex;
   align-items: center;
   gap: .375rem;
-  max-width: 100%;
+}
+
+._doc-menu-btn, ._doc-menu-tool {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .375rem;
   height: 2rem;
   padding: 0 .625rem;
   color: var(--textColor);
+  text-decoration: none;
   background: var(--contentBackground);
   border: 1px solid var(--boxBorder);
   border-radius: 3px;
   box-shadow: 0 1px 2px rgba(black, .08);
+  @extend %border-box;
 
-  &:hover, &[aria-expanded="true"] { border-color: var(--focusBorder); }
+  &:hover, &[aria-expanded="true"] {
+    color: var(--textColor);
+    text-decoration: none;
+    border-color: var(--focusBorder);
+  }
 }
+
+// The doc's name gives way first when the page is narrow.
+._doc-menu-btn {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+._doc-menu-tool {
+  white-space: nowrap;
+
+  &[aria-disabled="true"] {
+    opacity: .45;
+    cursor: default;
+
+    &:hover { border-color: var(--boxBorder); }
+  }
+
+  &._bookmarked > ._doc-menu-svg { fill: var(--linkColor); }
+}
+
+// The help button's text goes on narrow pages; its icon says enough.
+@media (max-width: 1100px) {
+  ._doc-help > span { display: none; }
+}
+
+._doc-menu-svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  @extend %svg-icon;
+}
+
+// The contents button shows the doc's icon and name; the list icon is for phones.
+._doc-menu-btn > ._doc-menu-svg { display: none; }
 
 ._doc-menu-icon:before { @extend %doc-icon; }
 
@@ -357,7 +397,7 @@
   border-bottom: 1px solid var(--sidebarBorder);
 }
 
-._doc-menu-title {
+._doc-menu-title, ._bm-heading {
   flex: 1 1 6rem;
   min-width: 0;
   overflow: hidden;
@@ -428,6 +468,8 @@
 
   ._doc-menu-entries > & { padding-left: 2rem; }
 
+  &[aria-current="page"] { font-weight: var(--boldFontWeight); }
+
   &:hover, &:focus {
     color: var(--focusText);
     text-decoration: none;
@@ -439,6 +481,118 @@
   margin: 0;
   padding: .5rem .75rem;
   color: var(--textColorLight);
+}
+
+// Bookmarks panel
+
+._bm-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .25rem;
+  height: 1.875rem;
+  padding: 0 .5rem;
+  color: var(--textColor);
+  background: var(--contentBackground);
+  border: 1px solid var(--boxBorder);
+  border-radius: 3px;
+
+  &:hover { border-color: var(--focusBorder); }
+  &[aria-pressed="true"] > svg { fill: var(--linkColor); }
+
+  > svg {
+    width: 1rem;
+    height: 1rem;
+    @extend %svg-icon;
+  }
+}
+
+._bm-doc {
+  margin: 0;
+  padding: .5rem .75rem .25rem;
+  font-size: .75rem;
+  font-weight: var(--boldFontWeight);
+  text-transform: uppercase;
+  color: var(--textColorLight);
+
+  ~ ._bm-doc { border-top: 1px solid var(--sidebarBorder); }
+}
+
+._bm-item {
+  display: flex;
+  align-items: center;
+
+  > ._doc-menu-link { flex: 1 1 auto; min-width: 0; }
+}
+
+._bm-remove {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  opacity: .42;
+
+  &:hover, &:focus { opacity: .8; }
+
+  > svg {
+    width: .875rem;
+    height: .875rem;
+    @extend %svg-icon;
+    fill: var(--absolute);
+  }
+}
+
+// Phones: the contents (as a list icon) and bookmarks buttons at the end of
+// the search bar; the panels drop down under the header, full width. Keyed
+// to the phone layout (views/layout/mobile.js), which also decides where the
+// bar is placed, rather than to the window width.
+._mobile {
+  ._doc-menu {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 2;
+    flex: none;
+    display: flex;
+    align-items: center;
+    max-width: none;
+    // Over the end of the search box, which leaves room for it.
+    margin-left: -4.375rem;
+    margin-right: .25rem;
+  }
+
+  ._has-doc-menu {
+    ._search-input { padding-right: 4.5rem; }
+    ._search-clear { right: 4.25rem; }
+  }
+
+  ._doc-menu-bar { gap: 0; }
+
+  ._doc-menu-btn, ._doc-menu-tool {
+    justify-content: center;
+    width: 2rem;
+    padding: 0;
+    color: var(--textColorLight);
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  ._doc-menu-btn > ._doc-menu-svg { display: block; }
+  ._doc-menu-btn > :not(._doc-menu-svg), ._doc-menu-tool > span { display: none; }
+
+  // Previous, next and help aren't in the search bar.
+  ._doc-prev, ._doc-next, ._doc-help { display: none; }
+
+  ._doc-menu-svg { width: 1.375rem; height: 1.375rem; }
+
+  ._doc-menu-panel {
+    position: fixed;
+    top: calc(var(--headerHeight) + .25rem);
+    left: .5rem;
+    right: .5rem;
+    width: auto;
+    max-width: none;
+  }
 }
 
 ._docs-tools {

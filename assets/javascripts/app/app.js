@@ -3,6 +3,7 @@
 import { config } from "./config.js";
 import { DB } from "./db.js";
 import { DocPacks } from "./doc_packs.js";
+import { Bookmarks } from "../lib/bookmarks.js";
 import { Resume } from "./resume.js";
 import { Router } from "./router.js";
 import { AppServiceWorker } from "./serviceworker.js";
@@ -87,6 +88,7 @@ export class App extends Events {
     this.docPacks = new DocPacks(this.localStorage);
     this.docPacks.showIcons();
     this.resume = new Resume(this.localStorage);
+    this.bookmarks = new Bookmarks(this.localStorage);
     this.db = new DB();
 
     this.settings.initLayout();

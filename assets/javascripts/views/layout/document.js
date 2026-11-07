@@ -108,6 +108,11 @@ export class AppDocument extends View {
 
   /** Goes up to the doc's index, or to the app's index. */
   onEscape() {
+    // An open panel of the doc's bar closes first, wherever the focus is.
+    if (this.docMenu.isOpen()) {
+      this.docMenu.close();
+      return;
+    }
     const path =
       !app.isSingleDoc() || location.pathname === app.doc.fullPath()
         ? "/"
