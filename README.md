@@ -6,7 +6,7 @@ This is [freeCodeCamp's DevDocs](https://github.com/freeCodeCamp/devdocs) with t
 kept up to date with the original. Everything below this section is the original README.
 
 **Doc packs: documentation added by link.** Under **Preferences → Doc packs**, paste the address
-of a pack (a GitHub `…/tree/<branch>` address, any HTTPS site that allows it, or
+of a pack (a GitHub repository's address, whose `pack` branch is used when that's where the docs are, any HTTPS site that allows it, or
 `http://localhost:<port>` on your own computer) and its docs join the doc list, to be enabled,
 installed for offline reading and updated like DevDocs' own. Packs are kept per browser; the
 address is previewed as you type, and a failed one says why. See [docs/doc-packs.md](docs/doc-packs.md).

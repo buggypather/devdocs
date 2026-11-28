@@ -6,7 +6,7 @@ A doc pack is documentation that anyone can publish and anyone can add to their 
 
 Paste one of:
 
-- a GitHub repository: `github.com/owner/repo` (the default branch), or `github.com/owner/repo/tree/<branch>/<folder>` for a branch or a folder in it;
+- a GitHub repository: `github.com/owner/repo` (the default branch, or its `pack` branch when the default branch has no `docs.json`, as with packs made by the pack builder), or `github.com/owner/repo/tree/<branch>/<folder>` for a branch or a folder in it;
 - any other HTTPS address of a folder holding a `docs.json`, such as a GitHub Pages site. The site has to let other sites read its files (the `Access-Control-Allow-Origin` header); GitHub and GitHub Pages do.
 
 The pack's docs then appear in the doc list on the left of the preferences, where they're enabled, installed for offline use and updated like any other doc. The list of docs is downloaded again once a day. **Remove** takes a pack out, with its docs and their offline copies.
@@ -71,7 +71,7 @@ Push it to a public GitHub repository and give the repository the topic `devdocs
 
 ## From Markdown documentation
 
-Much documentation is written in Markdown in a public GitHub repository (GitHub's own docs, for instance, which docs.github.com is built from). The [pack builder](https://github.com/buggypather/devdocs-pack-builder) turns such a folder into a pack: copy the template repository, name the repository and folder in its `pack.config.json`, and a GitHub Actions workflow builds the pack, publishes it to the copy's `pack` branch and rebuilds it every week. The address to add in DevDocs is then `github.com/<you>/<copy>/tree/pack`.
+Much documentation is written in Markdown in a public GitHub repository (GitHub's own docs, for instance, which docs.github.com is built from). The [pack builder](https://github.com/buggypather/devdocs-pack-builder) turns such a folder into a pack: copy the template repository, name the repository and folder in its `pack.config.json`, and a GitHub Actions workflow builds the pack, publishes it to the copy's `pack` branch and rebuilds it every week. The address to add in DevDocs is then `github.com/<you>/<copy>` (or, in full, `github.com/<you>/<copy>/tree/pack`).
 
 It understands GitHub's Markdown extensions and alerts, front matter (titles, intros and page order) and the Liquid tags of GitHub's docs and other Jekyll sites. It also reads API references made by API Documenter, as many TypeScript projects publish them: [devdocs-pack-firebase](https://github.com/buggypather/devdocs-pack-firebase) is the Firebase JavaScript SDK's reference, built that way. Check that the documentation's licence allows sharing it, and credit its authors in `attribution`.
 

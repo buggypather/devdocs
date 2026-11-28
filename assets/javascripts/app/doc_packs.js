@@ -8,6 +8,7 @@ import {
   keepIcons,
   MANIFEST_FILENAME,
   packDocs,
+  packBranchUrl,
   packUrl,
   readManifest,
 } from "../lib/doc_packs.js";
@@ -66,27 +67,50 @@ export class DocPacks {
       );
       return;
     }
-    if (this.all().some((pack) => pack.url === url)) {
+    const added = (/** @type {string} */ address) => this.all().some((pack) => pack.url === address);
+    const alternative = packBranchUrl(url);
+    if (added(url) || (alternative && added(alternative))) {
       callback(new DocPackError("That pack is already added.", "duplicate"));
       return;
     }
 
     this.fetch(url, (error, pack) => {
+      // github.com/owner/repo alone: the docs may be on its pack branch.
+      if (error?.reason === "missing" && alternative) {
+        this.fetch(alternative, (otherError, otherPack) => {
+          if (otherError || !otherPack) {
+            callback(error);
+          } else {
+            this.keep(otherPack, callback);
+          }
+        });
+        return;
+      }
       if (error) {
         callback(error);
         return;
       }
-      if (!this.save([...this.all(), pack])) {
-        callback(
-          new DocPackError(
-            "The pack couldn't be saved, because this browser blocks local storage for DevDocs.",
-            "storage",
-          ),
-        );
-        return;
-      }
-      callback(null, pack);
+      this.keep(pack, callback);
     });
+  }
+
+  /**
+   * Stores a pack that was just downloaded.
+   *
+   * @param {StoredPack | undefined} pack
+   * @param {(error: DocPackError | null, pack?: StoredPack) => void} callback
+   */
+  keep(pack, callback) {
+    if (!pack || !this.save([...this.all(), pack])) {
+      callback(
+        new DocPackError(
+          "The pack couldn't be saved, because this browser blocks local storage for DevDocs.",
+          "storage",
+        ),
+      );
+      return;
+    }
+    callback(null, pack);
   }
 
   /**

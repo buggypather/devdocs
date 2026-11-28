@@ -144,6 +144,22 @@ export function packUrl(input) {
 }
 
 /**
+ * Where else to look when a GitHub repository was given by its address alone
+ * and its default branch has no docs.json: its `pack` branch, where packs
+ * built by devdocs-pack-builder are published.
+ *
+ * @param {string} url A URL returned by `packUrl`.
+ * @returns {string | null} `null` when a branch or folder was asked for, or it isn't GitHub.
+ */
+export function packBranchUrl(url) {
+  const match = url.match(/^(https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/)HEAD\/$/);
+  return match ? `${match[1]}${PACK_BRANCH}/` : null;
+}
+
+/** The branch packs are published to by devdocs-pack-builder. */
+export const PACK_BRANCH = "pack";
+
+/**
  * @param {string} owner
  * @param {string} repo
  * @param {string} ref A branch, tag or commit; `HEAD` is the default branch.
