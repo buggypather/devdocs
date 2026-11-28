@@ -13,6 +13,7 @@ import {
   keepIcons,
   MAX_ICON_BYTES,
   packDocs,
+  packBranchUrl,
   packId,
   packUrl,
   readIcon,
@@ -265,6 +266,43 @@ test("a failed download says whether the pack is missing or unreachable", async 
   } finally {
     delete globalThis.XMLHttpRequest;
   }
+});
+
+test("a GitHub repository's address alone tries its pack branch next", () => {
+  assert.equal(packBranchUrl(PACK_URL), "https://raw.githubusercontent.com/someone/docs/pack/");
+  // A branch or folder that was asked for, and other sites, are left as they are.
+  assert.equal(packBranchUrl("https://raw.githubusercontent.com/someone/docs/main/"), null);
+  assert.equal(packBranchUrl("https://raw.githubusercontent.com/someone/docs/HEAD/sub/"), null);
+  assert.equal(packBranchUrl("https://example.com/HEAD/"), null);
+});
+
+test("adding a repository whose front page has no docs.json adds its pack branch", async () => {
+  const packs = new DocPacks(/** @type {any} */ (memoryStore()));
+  const asked = [];
+  packs.fetch = (url, callback) => {
+    asked.push(url);
+    if (url.includes("/HEAD/")) {
+      callback(new DocPackError(`There's no docs.json at ${url}.`, "missing"));
+    } else {
+      callback(null, readManifest([{ name: "Google Cloud", slug: "google_cloud" }], url));
+    }
+  };
+  const add = (input) =>
+    new Promise((resolve) => packs.add(input, (error, pack) => resolve({ error, pack })));
+
+  const { error, pack } = await add("https://github.com/someone/docs");
+  assert.equal(error, null);
+  assert.equal(pack.url, "https://raw.githubusercontent.com/someone/docs/pack/");
+  assert.deepEqual(asked, [PACK_URL, "https://raw.githubusercontent.com/someone/docs/pack/"]);
+  // The same pack by its full address is already there.
+  assert.equal((await add("https://github.com/someone/docs/tree/pack")).error.reason, "duplicate");
+  assert.equal((await add("https://github.com/someone/docs")).error.reason, "duplicate");
+
+  // Neither has one: the first address is what the message is about.
+  packs.fetch = (url, callback) => callback(new DocPackError(`There's no docs.json at ${url}.`, "missing"));
+  const missing = await add("https://github.com/someone/other");
+  assert.equal(missing.error.reason, "missing");
+  assert.match(missing.error.message, /someone\/other\/HEAD\//);
 });
 
 test("an address that a built-in doc comes from is recognized", () => {
