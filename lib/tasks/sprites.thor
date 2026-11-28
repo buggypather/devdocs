@@ -182,7 +182,8 @@ class SpritesCLI < Thor
     begin
       IO.popen(command, 'wb') {|io| io.write(spritesheet.to_blob(:fast_rgba))}
     rescue SystemCallError
-      raise "Generating the spritesheets requires cwebp, install libwebp (Debian/Ubuntu: webp, Alpine: libwebp-tools)"
+      raise "Generating the spritesheets requires cwebp, install libwebp (Debian/Ubuntu: webp, Alpine: libwebp-tools, " \
+            "Windows: start-devdocs.cmd does it, or ridk exec pacman -S mingw-w64-ucrt-x86_64-libwebp then ridk enable)"
     end
 
     raise "cwebp failed to write #{path}" unless $?.success?

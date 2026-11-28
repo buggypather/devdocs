@@ -15,6 +15,16 @@ if errorlevel 1 (
   goto failed
 )
 
+rem Ruby's own MSYS2 holds tools DevDocs runs: cwebp (it draws the docs'
+rem icons at startup) and bsdtar (it unpacks downloaded docs).
+call ridk enable >nul 2>nul
+where cwebp >nul 2>nul
+if errorlevel 1 (
+  echo Installing the tools DevDocs needs ^(the first time only^)...
+  call ridk exec pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-libwebp mingw-w64-ucrt-x86_64-libarchive || goto failed
+  call ridk enable >nul 2>nul
+)
+
 call bundle check >nul 2>nul
 if errorlevel 1 (
   echo Installing what DevDocs needs ^(the first time only^)...
