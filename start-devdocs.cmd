@@ -32,7 +32,7 @@ echo Starting DevDocs at http://localhost:9292 - it opens in your browser shortl
 echo Close this window to stop it.
 echo.
 rem Open the browser once the server has had a moment to start.
-start "" /b cmd /c "timeout /t 8 /nobreak >nul & start http://localhost:9292"
+start "" /b cmd /c "ping -n 9 127.0.0.1 >nul & start http://localhost:9292"
 call bundle exec rackup || goto failed
 goto :eof
 
