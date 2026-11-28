@@ -1,4 +1,9 @@
-FROM ruby:4.0.8-alpine
+FROM ruby:4.0.9-alpine
+# Which of DevDocs' own docs to download into the image: --default (a handful, quick),
+# --all (every doc; slow and large), or a list of slugs (e.g. "css html javascript").
+# Docs added by doc pack are added in the browser and need none of these.
+# docker build --build-arg DOCS=--all -t devdocs-custom .
+ARG DOCS=--default
 
 ENV LANG=C.UTF-8
 ENV ENABLE_SERVICE_WORKER=true
@@ -12,7 +17,7 @@ RUN apk --update add nodejs build-base libstdc++ libarchive-tools git zlib-dev l
     bundle config set path.system true && \
     bundle config set without 'test' && \
     bundle install && \
-    thor docs:download --all && \
+    thor docs:download $DOCS && \
     thor assets:compile && \
     apk del libarchive-tools build-base git zlib-dev && \
     rm -rf /var/cache/apk/* /tmp ~/.gem /root/.bundle/cache \
