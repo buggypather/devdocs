@@ -22,3 +22,4 @@
 *.zip binary
 *.gz binary
 *.tar binary
+*.cmd text eol=crlf

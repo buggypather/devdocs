@@ -42,7 +42,13 @@ scrapers. Some packs:
 - Docker builds take `--build-arg DOCS=…`: `--default` (a handful of DevDocs' own docs, the
   default here), `--all`, or a list of slugs.
 
-**Running it on your own computer (Windows, macOS or Linux):** install
+**Running it on Windows:** install **Ruby+Devkit 4.0.9-1 (x64)** from
+[rubyinstaller.org](https://rubyinstaller.org/downloads/) (keep "Run ridk install" ticked and accept
+its defaults), then double-click **`start-devdocs.cmd`** in this folder. The first time it installs
+what DevDocs needs, which takes a few minutes; after that it just starts, and opens
+[localhost:9292](http://localhost:9292). Close its window to stop DevDocs.
+
+**With Docker (Windows, macOS or Linux):** install
 [Docker Desktop](https://www.docker.com/products/docker-desktop/), then in this folder:
 
 ```sh
