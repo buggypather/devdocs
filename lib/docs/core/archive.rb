@@ -33,7 +33,7 @@ module Docs
       FileUtils.rm_rf(destination)
       FileUtils.mkpath(destination)
 
-      argv = ['bsdtar', '-xf', archive, '-C', destination]
+      argv = [tar, '-xf', archive, '-C', destination]
       # The components of the directory are stripped from every member that's
       # extracted, so that its contents end up at the root of destination.
       argv.push("--strip-components=#{directory.count('/') + 1}", directory) if directory
@@ -45,10 +45,27 @@ module Docs
 
     # Packs the contents of a directory into a gzipped tarball.
     def pack(directory, archive)
-      run 'bsdtar', '-czf', archive, '-C', directory, '.'
+      run tar, '-czf', archive, '-C', directory, '.'
+    end
+
+    # bsdtar's name: Windows (10 and later) ships it as tar.exe, so that's used
+    # there when there's no bsdtar.
+    def tar
+      @tar ||= if Gem.win_platform? && !on_path?('bsdtar')
+        'tar'
+      else
+        'bsdtar'
+      end
     end
 
     private
+
+    def on_path?(command)
+      exts = Gem.win_platform? ? ENV.fetch('PATHEXT', '.EXE').split(';') : ['']
+      ENV.fetch('PATH', '').split(File::PATH_SEPARATOR).any? do |dir|
+        exts.any? { |ext| File.executable?(File.join(dir, "#{command}#{ext}")) }
+      end
+    end
 
     def filename(url)
       File.basename(URL.parse(url).path.to_s).presence || 'archive'
@@ -57,7 +74,7 @@ module Docs
     def run(*argv)
       return if system(*argv)
       # 127 is what the failure to run the command itself looks like.
-      raise SetupError, %(#{argv.first} is required to unpack the documentation archives.) if $?&.exitstatus == 127
+      raise SetupError, %(#{argv.first} is required to unpack the documentation archives (bsdtar; on Windows, the tar.exe that comes with Windows 10 and later).) if $?.nil? || $?.exitstatus == 127
       raise SetupError, %(Command failed: #{argv.join(' ')})
     end
   end
