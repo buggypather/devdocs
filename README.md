@@ -1,5 +1,61 @@
 # [DevDocs](https://devdocs.io) — API Documentation Browser
 
+## This fork (buggypather/devdocs, branch `main-custom-docs`)
+
+This is [freeCodeCamp's DevDocs](https://github.com/freeCodeCamp/devdocs) with these additions,
+kept up to date with the original. Everything below this section is the original README.
+
+**Doc packs: documentation added by link.** Under **Preferences → Doc packs**, paste the address
+of a pack (a GitHub `…/tree/<branch>` address, any HTTPS site that allows it, or
+`http://localhost:<port>` on your own computer) and its docs join the doc list, to be enabled,
+installed for offline reading and updated like DevDocs' own. Packs are kept per browser; the
+address is previewed as you type, and a failed one says why. See [docs/doc-packs.md](docs/doc-packs.md).
+Packs are built with [devdocs-pack-builder](https://github.com/buggypather/devdocs-pack-builder)
+(from Markdown, Jupyter notebooks, Python docstrings or an `llms.txt`), or with this repository's
+scrapers. Some packs:
+
+| Pack | Address to paste |
+| --- | --- |
+| Firebase JavaScript SDK | `https://github.com/buggypather/devdocs-pack-firebase/tree/pack` |
+| Firebase guides | `https://github.com/buggypather/devdocs-pack-firebase-guides/tree/pack` |
+| Google Cloud | `https://github.com/buggypather/devdocs-pack-google-cloud/tree/pack` |
+| Android Open Source Project | `https://github.com/buggypather/devdocs-pack-aosp/tree/pack` |
+| Chromium | `https://github.com/buggypather/devdocs-pack-chromium/tree/pack` |
+| Google Colab | `https://github.com/buggypather/devdocs-pack-colab/tree/pack` |
+
+**Reading:**
+- **Doc bar**: a button pinned at the top left names the opened doc and opens its contents, over
+  the page, in the sidebar's order. Beside it: **bookmarks** (grouped by doc, kept in this browser),
+  **Previous / Next** to read a doc like a book, and **Help**. On phones they sit at the end of the
+  search bar.
+- **Categories**: docs are sorted into ten categories (Languages, Web platform, Frameworks &
+  platforms, Libraries, Testing, Tools, Databases, AI & data, Servers & services, Other). The sidebar
+  and the doc list group by them, and typing a category (`db`, `web`…) then Tab searches only its docs.
+- **Resume where you left off**: opening DevDocs reopens the page you were reading, at the same
+  place (a preference turns it off).
+
+**Building docs:**
+- Scrapers for Google's devsite sites: Firebase guides, Android developers' guides, the Android
+  Open Source Project and Google Cloud, sharing one set of filters (`lib/docs/scrapers/devsite.rb`).
+- Icons for docs: `npm run icon -- <slug> <website>` fetches a site's icon for a doc or a pack.
+- Runs on Windows (`fiddle` for Ruby 4.0's console).
+- Docker builds take `--build-arg DOCS=…`: `--default` (a handful of DevDocs' own docs, the
+  default here), `--all`, or a list of slugs.
+
+**Running it on your own computer (Windows, macOS or Linux):** install
+[Docker Desktop](https://www.docker.com/products/docker-desktop/), then in this folder:
+
+```sh
+docker build -t devdocs-custom .
+docker run --name devdocs -d -p 9292:9292 --restart unless-stopped devdocs-custom
+```
+
+Open [localhost:9292](http://localhost:9292). It starts by itself whenever Docker Desktop runs. To
+update: `git pull`, then `docker rm -f devdocs`, and the two commands again (your packs, bookmarks
+and offline docs are kept in the browser).
+
+---
+
 DevDocs combines multiple developer documentations in a clean and organized web UI with instant search, offline support, mobile version, dark theme, keyboard shortcuts, and more.
 
 DevDocs was created by [Thibaut Courouble](https://thibaut.me) and is operated by [freeCodeCamp](https://www.freecodecamp.org).
@@ -45,7 +101,7 @@ docker run --name devdocs -d -p 9292:9292 devdocs
 
 DevDocs is made of two pieces: a Ruby scraper that generates the documentation and metadata, and a JavaScript app powered by a small Sinatra app.
 
-DevDocs requires Ruby 4.0.7 (defined in [`Gemfile`](./Gemfile)), libcurl, bsdtar (included in macOS, the `libarchive-tools` package on Debian and Alpine), and a JavaScript runtime supported by [ExecJS](https://github.com/rails/execjs#readme) (included in OS X and Windows; [Node.js](https://nodejs.org/en/) on Linux). On Arch Linux run `pacman -S ruby ruby-bundler ruby-erb ruby-irb`.
+DevDocs requires Ruby 4.0.9 (defined in [`Gemfile`](./Gemfile)), libcurl, webp, bsdtar (included in macOS, the `libarchive-tools` package on Debian and Alpine), and a JavaScript runtime supported by [ExecJS](https://github.com/rails/execjs#readme) (included in OS X and Windows; [Node.js](https://nodejs.org/en/) on Linux). On Arch Linux run `pacman -S ruby ruby-bundler ruby-erb ruby-irb`.
 
 Once you have these installed, run the following commands:
 
@@ -189,33 +245,7 @@ These shortcuts make DevDocs faster to navigate and more efficient for daily use
 
 ## Related Projects
 
-Made something cool? Feel free to open a PR to add a new row to this table! You might want to discover new projects via https://github.com/topics/devdocs.
-
-<!-- table is sorted by description -->
-
-| Project                                                                                     | Description                          | Last commit                                                                                                          | Stars                                                                                                  |
-| ------------------------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [yannickglt/alfred-devdocs](https://github.com/yannickglt/alfred-devdocs)                   | Alfred workflow                      | ![Latest GitHub commit](https://img.shields.io/github/last-commit/yannickglt/alfred-devdocs?logo=github&label)       | ![GitHub stars](https://img.shields.io/github/stars/yannickglt/alfred-devdocs?logo=github&label)       |
-| [Merith-TK/devdocs_webapp_kotlin](https://github.com/Merith-TK/devdocs_webapp_kotlin)       | Android application                  | ![Latest GitHub commit](https://img.shields.io/github/last-commit/Merith-TK/devdocs_webapp_kotlin?logo=github&label) | ![GitHub stars](https://img.shields.io/github/stars/Merith-TK/devdocs_webapp_kotlin?logo=github&label) |
-| [gruehle/dev-docs-viewer](https://github.com/gruehle/dev-docs-viewer)                       | Brackets extension                   | ![Latest GitHub commit](https://img.shields.io/github/last-commit/gruehle/dev-docs-viewer?logo=github&label)         | ![GitHub stars](https://img.shields.io/github/stars/gruehle/dev-docs-viewer?logo=github&label)         |
-| [egoist/devdocs-desktop](https://github.com/egoist/devdocs-desktop)                         | Electron application                 | ![Latest GitHub commit](https://img.shields.io/github/last-commit/egoist/devdocs-desktop?logo=github&label)          | ![GitHub stars](https://img.shields.io/github/stars/egoist/devdocs-desktop?logo=github&label)          |
-| [skeeto/devdocs-lookup](https://github.com/skeeto/devdocs-lookup)                           | Emacs function                       | ![Latest GitHub commit](https://img.shields.io/github/last-commit/skeeto/devdocs-lookup?logo=github&label)           | ![GitHub stars](https://img.shields.io/github/stars/skeeto/devdocs-lookup?logo=github&label)           |
-| [astoff/devdocs.el](https://github.com/astoff/devdocs.el)                                   | Emacs viewer                         | ![Latest GitHub commit](https://img.shields.io/github/last-commit/astoff/devdocs.el?logo=github&label)               | ![GitHub stars](https://img.shields.io/github/stars/astoff/devdocs.el?logo=github&label)               |
-| [naquad/devdocs-shell](https://github.com/naquad/devdocs-shell)                             | GTK shell with Vim integration       | ![Latest GitHub commit](https://img.shields.io/github/last-commit/naquad/devdocs-shell?logo=github&label)            | ![GitHub stars](https://img.shields.io/github/stars/naquad/devdocs-shell?logo=github&label)            |
-| [hardpixel/devdocs-desktop](https://github.com/hardpixel/devdocs-desktop)                   | GTK application                      | ![Latest GitHub commit](https://img.shields.io/github/last-commit/hardpixel/devdocs-desktop?logo=github&label)       | ![GitHub stars](https://img.shields.io/github/stars/hardpixel/devdocs-desktop?logo=github&label)       |
-| [qwfy/doc-browser](https://github.com/qwfy/doc-browser)                                     | Linux application                    | ![Latest GitHub commit](https://img.shields.io/github/last-commit/qwfy/doc-browser?logo=github&label)                | ![GitHub stars](https://img.shields.io/github/stars/qwfy/doc-browser?logo=github&label)                |
-| [dteoh/devdocs-macos](https://github.com/dteoh/devdocs-macos)                               | macOS application                    | ![Latest GitHub commit](https://img.shields.io/github/last-commit/dteoh/devdocs-macos?logo=github&label)             | ![GitHub stars](https://img.shields.io/github/stars/dteoh/devdocs-macos?logo=github&label)             |
-| [Sublime Text plugin](https://sublime.wbond.net/packages/DevDocs)                           | Sublime Text plugin                  | ![Latest GitHub commit](https://img.shields.io/github/last-commit/vitorbritto/sublime-devdocs?logo=github&label)     | ![GitHub stars](https://img.shields.io/github/stars/vitorbritto/sublime-devdocs?logo=github&label)     |
-| [mohamed3nan/DevDocs-Tab](https://github.com/mohamed3nan/DevDocs-Tab)                       | VS Code extension (view as tab)      | ![Latest GitHub commit](https://img.shields.io/github/last-commit/mohamed3nan/DevDocs-Tab?logo=github&label)         | ![GitHub stars](https://img.shields.io/github/stars/mohamed3nan/DevDocs-Tab?logo=github&label)         |
-| [deibit/vscode-devdocs](https://marketplace.visualstudio.com/items?itemName=deibit.devdocs) | VS Code extension (open the browser) | ![Latest GitHub commit](https://img.shields.io/github/last-commit/deibit/vscode-devdocs?logo=github&label)           | ![GitHub stars](https://img.shields.io/github/stars/deibit/vscode-devdocs?logo=github&label)           |
-| [mdh34/quickDocs](https://github.com/mdh34/quickDocs)                                       | Vala/Python based viewer             | ![Latest GitHub commit](https://img.shields.io/github/last-commit/mdh34/quickDocs?logo=github&label)                 | ![GitHub stars](https://img.shields.io/github/stars/mdh34/quickDocs?logo=github&label)                 |
-| [girishji/devdocs.vim](https://github.com/girishji/devdocs.vim)                               | Vim plugin & TUI (browse inside Vim)                           | ![Latest GitHub commit](https://img.shields.io/github/last-commit/girishji/devdocs.vim?logo=github&label)             | ![GitHub stars](https://img.shields.io/github/stars/girishji/devdocs.vim?logo=github&label)             |
-| [romainl/vim-devdocs](https://github.com/romainl/vim-devdocs)                               | Vim plugin                           | ![Latest GitHub commit](https://img.shields.io/github/last-commit/romainl/vim-devdocs?logo=github&label)             | ![GitHub stars](https://img.shields.io/github/stars/romainl/vim-devdocs?logo=github&label)             |
-| [waiting-for-dev/vim-www](https://github.com/waiting-for-dev/vim-www)                       | Vim plugin                           | ![Latest GitHub commit](https://img.shields.io/github/last-commit/waiting-for-dev/vim-www?logo=github&label)         | ![GitHub stars](https://img.shields.io/github/stars/waiting-for-dev/vim-www?logo=github&label)         |
-| [emmanueltouzery/apidocs.nvim](https://github.com/emmanueltouzery/apidocs.nvim)             | Neovim plugin                        | ![Latest GitHub commit](https://img.shields.io/github/last-commit/emmanueltouzery/apidocs.nvim?logo=github&label)    | ![GitHub stars](https://img.shields.io/github/stars/emmanueltouzery/apidocs.nvim?logo=github&label)    |
-| [toiletbril/dedoc](https://github.com/toiletbril/dedoc)                                     | Terminal based viewer                | ![Latest GitHub commit](https://img.shields.io/github/last-commit/toiletbril/dedoc?logo=github&label)                | ![GitHub stars](https://img.shields.io/github/stars/toiletbril/dedoc?logo=github&label)                |
-| [Raycast Devdocs](https://www.raycast.com/djpowers/devdocs)                                 | Raycast extension                    | Unavailable                 | Unavailable                |
-| [chrisgrieser/alfred-docs-searches](https://github.com/chrisgrieser/alfred-docs-searches)   | Alfred workflow                      | ![Latest GitHub commit](https://img.shields.io/github/last-commit/chrisgrieser/alfred-docs-searches?logo=github&label) | ![GitHub stars](https://img.shields.io/github/stars/chrisgrieser/alfred-docs-searches?logo=github&label) |
+Looking for desktop apps, editor integrations, or other tools built around DevDocs? Browse the [`devdocs` topic on GitHub](https://github.com/topics/devdocs). Made something cool? Add the `devdocs` topic to your repository.
 
 ## Copyright / License
 

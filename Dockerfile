@@ -1,4 +1,9 @@
-FROM ruby:4.0.8
+FROM ruby:4.0.9
+# Which of DevDocs' own docs to download into the image: --default (a handful, quick),
+# --all (every doc; slow and large), or a list of slugs (e.g. "css html javascript").
+# Docs added by doc pack are added in the browser and need none of these.
+# docker build --build-arg DOCS=--all -t devdocs-custom .
+ARG DOCS=--default
 ENV LANG=C.UTF-8
 ENV ENABLE_SERVICE_WORKER=true
 
@@ -17,7 +22,7 @@ RUN bundle config set path.system true && \
 
 COPY . /devdocs
 
-RUN thor docs:download --all && \
+RUN thor docs:download $DOCS && \
     thor assets:compile && \
     rm -rf /tmp
 
